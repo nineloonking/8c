@@ -558,9 +558,55 @@ function importRecords(event) {
 }
 
 // 其他原有功能（神煞、反推等）
-function showGodDetail(godName) { /* ... */ }
+
+// 點擊天干十二／地支十二 → MessageBox 詳細解釋
+function showGodDetail(godName) {
+    const data = window.baziData;
+    if (!data || !data.daily12GodsMeaning) {
+        alert("資料尚未載入");
+        return;
+    }
+
+    const info = data.daily12GodsMeaning[godName];
+    if (!info) {
+        alert(`尚無「${godName}」的詳細資料`);
+        return;
+    }
+
+    const contentHTML = `
+        <div style="text-align:left;">
+            <p><strong>吉兇：</strong>${info.luck}</p>
+            <p><strong>星性：</strong>${info.nature}</p>
+            <p style="margin-top:14px; color:#444; white-space:pre-line; line-height:1.7; text-align:left;">${info.detail || ''}</p>
+        </div>
+    `;
+
+    showMessageBox(godName, contentHTML);
+}
 window.showGodDetail = showGodDetail;
-function showTenGodDetail(godName) { /* ... */ }
+
+// 點擊天干十神 → MessageBox 詳細解釋
+function showTenGodDetail(godName) {
+    const data = window.baziData;
+    if (!data || !data.tenGodsMeaning) {
+        alert("資料尚未載入");
+        return;
+    }
+
+    const info = data.tenGodsMeaning[godName];
+    if (!info) {
+        alert(`尚無「${godName}」的詳細資料`);
+        return;
+    }
+
+    const contentHTML = `
+        <div style="text-align:left;">
+            <p style="color:#444; white-space:pre-line; line-height:1.7; text-align:left;">${info.content || ''}</p>
+        </div>
+    `;
+
+    showMessageBox(info.title || godName, contentHTML);
+}
 window.showTenGodDetail = showTenGodDetail;
 
 function toggleReverseBazi() {
