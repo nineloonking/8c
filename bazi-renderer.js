@@ -387,7 +387,7 @@ async function renderBaziFate() {
 
 			return `<div style="line-height:0.7; margin:0; padding:0;">
 						<span class="hidden-stem ${isYang ? 'yang-stem' : 'yin-stem'}" style="color:${hColor}">${h}</span>
-						<span class="hidden-stem" style="font-weight:${style.fontWeight}; color:${style.textColor}; text-shadow:${style.textShadow};">${tenGod}</span>
+						<span class="hidden-stem" onclick="showTenGodDetail('${tenGod}')" style="cursor:pointer; font-weight:${style.fontWeight}; color:${style.textColor}; text-shadow:${style.textShadow};">${tenGod}</span>
 					</div>`;
 		}).join('');
 	}
@@ -1143,25 +1143,5 @@ function buildLiuYueInnerRow(label, cellsHTML) {
     </tr>`;
 }
 
-let ganCells = "";
-let zhiCells = "";
-displayBranches.forEach(b => {
-    const i = liuYueBranches.indexOf(b);
-    const stem = stemOrder[(startIdx + i) % 10];
-    const sColor = data.fiveColors[data.stemsElement[stem]] || "#333";
-    const bColor = data.fiveColors[data.branchesElement[b]] || "#333";
-    const isYangS = ["甲","丙","戊","庚","壬"].includes(stem);
-    const isYangB = ["子","寅","辰","午","申","戌"].includes(b);
-
-    ganCells += `<td style="border:1px solid #D2B48C; text-align:center;">
-        <span style="color:${sColor};" class="${isYangS ? 'yang-stem' : 'yin-stem'}">${stem}</span>
-    </td>`;
-    zhiCells += `<td style="border:1px solid #D2B48C; text-align:center;">
-        <span style="color:${bColor};" class="branch ${isYangB ? 'yang-branch' : 'yin-branch'}">${b}</span>
-    </td>`;
-});
-
-pillarsHTML += buildLiuYueInnerRow("流月干", ganCells);
-pillarsHTML += buildLiuYueInnerRow("流月支", zhiCells);
-
-pillarsHTML += `</table>`;
+// 注意：流月干／流月支的列已於 renderBaziFate() 內組建（見「流月」段落），
+// 此處舊有的頂層殘留程式碼因引用函式內部變數而每次載入都拋出 ReferenceError，已移除。
