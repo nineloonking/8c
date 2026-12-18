@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>小六壬速查</title>
+<title>小六壬連環</title>
 <style>
     body {
         text-align: center;
@@ -25,7 +25,7 @@
         text-align: left;
     }
     .login-btn {
-        padding: 8px 18px;
+        padding: 8px 10px;
         background: #8B4513;
         color: white;
         border: none;
@@ -447,7 +447,7 @@ window.onCloudDataLoaded = function() {
 <script src="GamChuMode.js"></script>
 
 <div class="top-bar">
-    <h1>小六壬速查</h1>
+    <h1>小六壬連環</h1>
     <div style="display:flex; gap:8px;">
         <button type="button" class="login-btn" onclick="showHelp()" style="background:#A88B5C;" title="使用說明">說明</button>
         <button type="button" class="login-btn" id="loginBtn" onclick="toggleGamChuMode()">登入</button>
@@ -2009,7 +2009,7 @@ window.auth.onAuthStateChanged(user => {
 	//已登入 → 金色背景 + 用戶名 | 未登入 → 紅色背景 + 「登入」
 	const btn = document.getElementById('loginBtn');
     if (user) {
-        btn.textContent = user.displayName || user.email || '已登入';
+        btn.textContent = (typeof resolveDisplayName === 'function') ? resolveDisplayName(user, '已登入') : (user.displayName || user.email || '已登入');
         btn.style.background = '#C9A227';   // 金色
         btn.style.color = '#fff';
         if (typeof loadFromCloud === 'function') {
