@@ -448,7 +448,10 @@ window.onCloudDataLoaded = function() {
 
 <div class="top-bar">
     <h1>小六壬速查</h1>
-    <button type="button" class="login-btn" id="loginBtn" onclick="toggleGamChuMode()">登入</button>
+    <div style="display:flex; gap:8px;">
+        <button type="button" class="login-btn" onclick="showHelp()" style="background:#A88B5C;" title="使用說明">說明</button>
+        <button type="button" class="login-btn" id="loginBtn" onclick="toggleGamChuMode()">登入</button>
+    </div>
 </div>
 
 <div id="here" class="result-box"></div>
@@ -522,6 +525,60 @@ window.onCloudDataLoaded = function() {
     <br><br>
     <button onclick="calculateManualHourGod()" style="padding:12px 30px; background:#8B4513; color:white; border:none; border-radius:8px; font-size:1.1em; margin-right:8px;">推算</button>
     <button onclick="hideHourModal()" style="padding:12px 30px; background:#ddd; color:#333; border:none; border-radius:8px; font-size:1.1em;">取消</button>
+</div>
+
+<div id="helpOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:10001; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;" onclick="if(event.target===this)closeHelp()">
+    <div style="background:white; border-radius:16px; width:100%; max-width:480px; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 10px 30px rgba(0,0,0,0.25); overflow:hidden; position:relative;">
+        <button onclick="closeHelp()" style="position:absolute; top:12px; right:12px; background:none; border:none; font-size:28px; color:#888; cursor:pointer; z-index:10;">✕</button>
+        <div style="padding:20px 24px; background:#fffaf0; text-align:center; border-bottom:1px solid #eee;">
+            <h2 style="margin:0; color:#8B4513; font-size:1.35em;">📖 快速上手說明</h2>
+        </div>
+        <div style="overflow-y:auto; padding:20px 24px; text-align:left; line-height:1.7; color:#333; font-size:0.95em;">
+
+            <p style="margin:0 0 6px 0; color:#8B4513; font-weight:bold; font-size:1.05em;">1️⃣ 起課（頂部三宮）</p>
+            <ul style="margin:0 0 16px 0; padding-left:20px;">
+                <li>系統按現在時間（港時）自動計出<strong>月神、日神、時神</strong>。</li>
+                <li>規矩：<strong>月上起日、日上起時</strong>，六神順時循環：大安→留連→速喜→赤口→小吉→空亡。</li>
+                <li>撳「月神♻️」重設而家；撳「日神🖌️」改日期；撳「時神🖌️」手動揀時辰（1＝子時…12＝亥時）。</li>
+                <li>撳任何神名會彈出吉凶、五行同斷語歌訣。字色＝五行：綠木、藍水、紅火、黃金、啡土。</li>
+            </ul>
+
+            <p style="margin:0 0 6px 0; color:#8B4513; font-weight:bold; font-size:1.05em;">2️⃣ 新增項目</p>
+            <ul style="margin:0 0 16px 0; padding-left:20px;">
+                <li>輸入「項目名稱」→撳「新增」，即係將而家嘅月、日、時神存做快照（卦象）。</li>
+                <li>用「選擇項目」下拉可以搜尋／切換項目；撳項目名或簡述可修改；紅色「刪除」移除。</li>
+                <li>第一次用會自動建立一個「六合彩」樣本項目俾你參考，唔要可以直接刪除。</li>
+            </ul>
+
+            <p style="margin:0 0 6px 0; color:#8B4513; font-weight:bold; font-size:1.05em;">3️⃣ 新增分支（核心）</p>
+            <ul style="margin:0 0 16px 0; padding-left:20px;">
+                <li>輸入「分支代號」（只准英數）＋「分支簡述」→撳「新增」。</li>
+                <li>代號<strong>尾數</strong>定數值：數字直接用（0 當 10），英文 A–Z＝1–26。</li>
+                <li>第一支由<strong>時神</strong>開始數，之後每支承接上一支嘅結果，順數 n 步（連起點）計出六神。</li>
+                <li>「批次」可以一次貼好多支：一行一支，例「5 第二號碼」或「5,7,15,31」。</li>
+                <li>撳代號／簡述可修改；✕ 刪除；撳「排序分支⋮⋮」後拖動調次序，結果會由改動位置自動重計。</li>
+            </ul>
+
+            <p style="margin:0 0 6px 0; color:#8B4513; font-weight:bold; font-size:1.05em;">4️⃣ 標記結果</p>
+            <ul style="margin:0 0 16px 0; padding-left:20px;">
+                <li>撳分支右邊嘅標記可以改：<br>
+                    未知🧿／應課🙏／應劫🗡️／反轉💣／不明💭</li>
+            </ul>
+
+            <p style="margin:0 0 6px 0; color:#8B4513; font-weight:bold; font-size:1.05em;">5️⃣ 複製、匯出、匯入</p>
+            <ul style="margin:0 0 16px 0; padding-left:20px;">
+                <li>「複製」：將成個項目抄做文字，方便貼去筆記。</li>
+                <li>「匯出」（揀咗嘅項目）／「匯出全部」：落 JSON 備份；「匯入」由檔案還原。</li>
+            </ul>
+
+            <p style="margin:0 0 6px 0; color:#8B4513; font-weight:bold; font-size:1.05em;">6️⃣ 登入與雲端同步</p>
+            <ul style="margin:0;">
+                <li>右上角「登入」→ Google 登入，資料會自動同步上雲端，任何裝置都用到。</li>
+                <li>冇登入時資料只係留喺呢個瀏覽器，記得匯出備份。</li>
+            </ul>
+
+        </div>
+    </div>
 </div>
 
 <script src="bazi-calculator.js"></script>
@@ -1466,7 +1523,7 @@ document.addEventListener('click', (e) => {
     if (picker && !picker.contains(e.target)) closeItemPicker();
 });
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeItemPicker();
+    if (e.key === 'Escape') { closeItemPicker(); closeHelp(); }
 });
 
 function escapeHtml(str) {
@@ -1933,6 +1990,16 @@ function showGodInfo(godName) {
 
     showMessageBox(g.name, contentHTML);
 }
+
+// ====================== 使用說明 ======================
+function showHelp() {
+    document.getElementById('helpOverlay').style.display = 'flex';
+}
+function closeHelp() {
+    document.getElementById('helpOverlay').style.display = 'none';
+}
+window.showHelp = showHelp;
+window.closeHelp = closeHelp;
 
 loadData();
 window.auth.onAuthStateChanged(user => {
