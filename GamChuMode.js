@@ -8,10 +8,16 @@ let currentUser = null;
 async function googleLogin() {
     try {
         const provider = new firebase.auth.GoogleAuthProvider();
+        provider.addScope('profile');   // 確保取得 given_name（名）
         const result = await auth.signInWithPopup(provider);
         currentUser = result.user;
         console.log("登入成功", currentUser.uid);
+        // 取得 Google 帳戶的「名」(given_name)，只顯示名、不顯示姓
+        await fetchGivenName(result.credential, currentUser.uid);
         updateAuthUI();
+        // 同步更新右上角登入按鈕（避免 onAuthStateChanged 早於快取完成而顯示全名）
+        const loginBtn = document.getElementById('loginBtn');
+        if (loginBtn) loginBtn.textContent = resolveDisplayName(currentUser, '已登入');
         loadFromCloud();   // 登入後立即載入雲端資料
         //已移除alert
 		//alert(`✅ 登入成功！\n${currentUser.displayName}`);
@@ -20,6 +26,35 @@ async function googleLogin() {
         //已移除alert
 		//alert("登入失敗：" + error.message);
     }
+}
+
+// 從 Google userinfo 取得「名」(given_name)，存入 localStorage 供顯示用
+async function fetchGivenName(credential, uid) {
+    try {
+        const accessToken = credential && credential.accessToken;
+        if (!accessToken) { console.warn('無 access token，跳過 given_name 取得'); return; }
+        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+            headers: { 'Authorization': 'Bearer ' + accessToken }
+        });
+        if (!res.ok) { console.warn('userinfo 回應異常', res.status); return; }
+        const data = await res.json();
+        if (data && data.given_name) {
+            localStorage.setItem('givenName_' + uid, data.given_name);
+            console.log('已取得 given_name:', data.given_name);
+        } else {
+            console.warn('userinfo 無 given_name 欄位', data);
+        }
+    } catch (e) {
+        console.warn('取得 given_name 失敗', e);
+    }
+}
+
+// 顯示名解析：優先用快取的 given_name（名），否則退回 displayName / email
+function resolveDisplayName(user, fallback) {
+    if (!user) return fallback || '';
+    let given = '';
+    try { given = localStorage.getItem('givenName_' + user.uid) || ''; } catch (e) {}
+    return given || user.displayName || user.email || (fallback || '');
 }
 
 function logout() {
@@ -37,7 +72,7 @@ function updateAuthUI() {
     if (currentUser) {
         loginArea.style.display = 'none';
         userArea.style.display = 'block';
-        document.getElementById('userNameDisplay').textContent = currentUser.displayName || currentUser.email;
+        document.getElementById('userNameDisplay').textContent = resolveDisplayName(currentUser);
         const photo = document.getElementById('userPhoto');
         if (photo && currentUser.photoURL) photo.src = currentUser.photoURL;
     } else {
@@ -189,6 +224,9 @@ function toggleGamChuSwitch() {
 auth.onAuthStateChanged(user => {
     currentUser = user;
     updateAuthUI();
+    // 同步右上角登入按鈕（如頁面有 #loginBtn，例如 index.html / ss.html）
+    const loginBtn = document.getElementById('loginBtn');
+    if (loginBtn) loginBtn.textContent = user ? resolveDisplayName(user, '已登入') : '登入';
     if (user) {
         console.log("用戶已登入，UID:", user.uid);
         loadFromCloud();
@@ -198,6 +236,7 @@ auth.onAuthStateChanged(user => {
 window.toggleGamChuMode = toggleGamChuMode;
 window.googleLogin = googleLogin;
 window.logout = logout;
+window.resolveDisplayName = resolveDisplayName;
 window.copyFPS = copyFPS;
 window.closeGamChuModal = closeGamChuModal;
 window.toggleGamChuSwitch = toggleGamChuSwitch;
