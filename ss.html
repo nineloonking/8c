@@ -412,30 +412,41 @@
 		padding: 6px 2px;   /* 字較多時可略縮左右 padding */
 		box-sizing: border-box;
 	}
+
+    /* ========== 標題下拉選單（頁面切換） ========== */
+    .title-wrap { position: relative; text-align: left; }
+    #mainTitle { cursor: pointer; user-select: none; }
+    .site-menu { display: none; position: absolute; top: 100%; left: 0; margin-top: 6px; min-width: 200px; background: white; border: 2px solid #8B4513; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,0.18); z-index: 1200; overflow: hidden; text-align: left; }
+    .site-menu.open { display: block; }
+    .site-menu-item { display: block; padding: 10px 16px; color: #8B4513; text-decoration: none; font-weight: bold; border-bottom: 1px solid #f2ead9; }
+    .site-menu-item:last-child { border-bottom: none; }
+    .site-menu-item:hover { background: #f9f1e2; }
+    .site-menu-item.active { background: #fffaf0; color: #C9A227; cursor: default; }
 </style>
 </head>
 <body>
 
 <!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-<script src="Firebasesmallsix.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="Firebase4p8c.js"></script>
 <script>
-// 初始化 Firebase
+// 初始化 Firebase（與 index.html 共用同一專案 p8c-d1673，登入狀態兩頁通用）
 if (!firebase.apps.length) {
     firebase.initializeApp(window.firebaseConfig);
 }
 const auth = firebase.auth();
 const db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 window.auth = auth;   // 讓外部也能用
 window.db = db;
 
 // 正式版資料存放 key
-const ITEM_STORAGE_KEY = 'xiaoliuren-data';
+const ITEM_STORAGE_KEY = 'smallsixren-data';
 
 window.CLOUD_STORAGE_KEY = ITEM_STORAGE_KEY;
-window.CLOUD_FIELD = 'xiaoliuren';
+window.CLOUD_FIELD = 'smallsixren';
 
 window.onCloudDataLoaded = function() {
     loadData();
@@ -447,7 +458,13 @@ window.onCloudDataLoaded = function() {
 <script src="GamChuMode.js"></script>
 
 <div class="top-bar">
-    <h1>小六壬連環</h1>
+    <div class="title-wrap">
+        <h1 id="mainTitle" onclick="toggleSiteMenu()" title="撳標題切換頁面">小六壬連環 <span style="font-size:0.55em; color:#8B4513;">▾</span></h1>
+        <div id="siteMenu" class="site-menu">
+            <a href="index.html" class="site-menu-item">子平八字命盤</a>
+            <span class="site-menu-item active">小六壬連環 ✓</span>
+        </div>
+    </div>
     <div style="display:flex; gap:8px;">
         <button type="button" class="login-btn" onclick="showHelp()" title="使用說明">說明</button>
         <button type="button" class="login-btn" id="loginBtn" onclick="toggleGamChuMode()">登入</button>
@@ -586,5 +603,6 @@ window.onCloudDataLoaded = function() {
 <script src="ss-data.js"></script>
 <script src="ss-manage.js"></script>
 <script src="ss-ui.js"></script>
+<script src="site-menu.js"></script>
 </body>
 </html>
